@@ -39,3 +39,7 @@ For models: <https://cochain.cc/llms.txt>.
 
 Free without a key, and with a free key at a higher rate. Beyond that, prepaid traffic at $0.25 a GB in USDC or USDT,
 topped up in [@cochaincc_bot](https://t.me/cochaincc_bot).
+
+## License
+
+MIT
