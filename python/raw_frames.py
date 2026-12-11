@@ -51,7 +51,7 @@ async def main() -> None:
                 last = time.time()
                 print(f"--- {time.strftime('%H:%M:%S')}")
                 for (net, kind), n in count.most_common(12):
-                    print(f"{net:18} {kind:40} {n:6} frames {size[(net, kind)] / 1024:9.1f} KiB")
+                    print(f"{net:18} {kind:40} {n:6} frames {size[(net, kind)] / 1024:9.1f} KiB", flush=True)
                 count.clear()
                 size.clear()
 

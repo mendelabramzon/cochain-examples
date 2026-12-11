@@ -39,7 +39,8 @@ async def main() -> None:
                 lag = f", {after / 1000:.1f} s after the feed" if after is not None else ""
                 print(
                     f"{time.strftime('%H:%M:%S')} {net}: batch {d['batch']} on Ethereum (block {d['l1_block']}): "
-                    f"blocks {d['first_block']}..{d['last_block']} ({d['blocks']}){lag} [{blocks} feed blocks heard]"
+                    f"blocks {d['first_block']}..{d['last_block']} ({d['blocks']}){lag} [{blocks} feed blocks heard]",
+                    flush=True,
                 )
             elif kind == "delayed":
                 print(f"{net}: from Ethereum, {d.get('what')} in block {d.get('block')}: {json.dumps(d)[:240]}")
