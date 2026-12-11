@@ -2,7 +2,8 @@
 
 cochain's MCP server is remote (streamable HTTP) at **`https://cochain.cc/mcp`**. It works without a key at a lower
 rate; a free key from [@cochaincc_bot](https://t.me/cochaincc_bot) raises the limits (send it as
-`Authorization: Bearer ck_...`). Its card: <https://cochain.cc/mcp/server-card>.
+`Authorization: Bearer ck_...`). Its card: <https://cochain.cc/mcp/server-card>. In the official MCP Registry it is
+[`cc.cochain/cochain`](https://registry.modelcontextprotocol.io/v0/servers?search=cc.cochain).
 
 ## Claude Code
 
