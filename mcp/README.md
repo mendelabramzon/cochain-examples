@@ -1,52 +1,58 @@
-# cochain as an MCP server
+# Hyperliquid market context over MCP
 
-cochain's MCP server is remote (streamable HTTP) at **`https://cochain.cc/mcp`**. It works without a key at a lower
-rate; a free key from [@cochaincc_bot](https://t.me/cochaincc_bot) raises the limits (send it as
-`Authorization: Bearer ck_...`). Its card: <https://cochain.cc/mcp/server-card>. In the official MCP Registry it is
-[`cc.cochain/cochain`](https://registry.modelcontextprotocol.io/v0/servers?search=cc.cochain).
+Cochain’s public MCP server offers one read-only tool, `market_context`. It returns Hyperliquid perpetual prices, spreads, depth, taker activity, open interest, funding and the difference between mark and oracle prices. It works without a key.
 
-## Claude Code
+## Connect
+
+For Claude Code, run this command.
 
 ```sh
 claude mcp add --transport http cochain https://cochain.cc/mcp
-# with a key:
-claude mcp add --transport http cochain https://cochain.cc/mcp --header "Authorization: Bearer $COCHAIN_KEY"
 ```
 
-## Claude Desktop, Cursor, and other clients that take a JSON config
+In clients that accept a list of remote HTTP servers, add Cochain to your existing configuration.
 
 ```json
 {
   "mcpServers": {
     "cochain": {
       "type": "http",
-      "url": "https://cochain.cc/mcp",
-      "headers": { "Authorization": "Bearer ck_..." }
+      "url": "https://cochain.cc/mcp"
     }
   }
 }
 ```
 
-(Leave out `headers` to use it without a key. A client that speaks only stdio can bridge with
-`npx mcp-remote https://cochain.cc/mcp`.)
+Ask your agent to compare the latest BTC and ETH spreads and flag any stale data. For a history of recent changes, ask for the `feed` form.
 
-## The tools
+## Try a direct request
 
-| Tool | What it answers |
+```sh
+curl -sS https://cochain.cc/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"market_context","arguments":{"markets":["BTC","ETH"],"form":"feed","budget":1024}}}'
+```
+
+| Argument | Meaning |
 |---|---|
-| `get_context` | what the networks did in the last minutes, as Markdown within a token budget |
-| `list_networks` | each network observed, and one line on what it is doing now |
-| `get_changes` | a network's last 5 minutes against the 5 before |
-| `get_notable_events` | the largest stablecoin transfers and swaps, large native transfers, deployments, unlimited approvals |
-| `get_coverage` | how fully a network's window was observed |
-| `get_trading_context` | assets (BTC, ETH, SOL, HYPE, any market or token) in the last 5 minutes against the 5 before |
-| `get_asset_context` | everything seen of one asset, across its markets and chains |
-| `list_assets` | the keys `get_asset_context` takes |
-| `get_alarms` | stalled blocks, silent sources, fee spikes, with their evidence |
-| `get_fee_advice` | per EVM network: block interval and the priority fees that landed |
-| `get_token_events` | new pools, new tokens and other events read from transactions |
-| `get_stocks` | tokenized stocks heard trading on-chain |
-| `get_fingerprint` | a network's full 5-minute fingerprint (JSON) |
+| `markets` | Up to 16 [market names](https://cochain.cc/v1/context/markets). Defaults to BTC, ETH, SOL and HYPE. |
+| `form` | `now` for a snapshot, or `feed` for the latest five-minute snapshot and all subsequent updates within the token budget. |
+| `budget` | Total token limit for the answer. Default 2,048. |
 
-Try asking: *"What happened on Base in the last five minutes?"*, *"Any large stablecoin transfers on Arbitrum right
-now?"*, *"How are BTC's order books on Hyperliquid moving?"*
+Check both JSON-RPC `error` and `result.isError`, even on HTTP 200. Treat the response as market observations. Pending orders may never fill.
+
+The HTTP and MCP context endpoints share a daily allowance of 300 calls without a key, or 5,000 with a [free key](https://cochain.cc/pricing#free). Configure the optional `Authorization` header as a bearer token in your client’s secret settings.
+
+For continuous updates, use the [context stream](https://cochain.cc/docs/context). HyperEVM actions are available over WebSocket. Binance books are available to key holders in [Replay](https://cochain.cc/replay).
+
+[Integration guide](https://cochain.cc/docs/mcp) · [Server card](https://cochain.cc/mcp/server-card) · [Official registry](https://registry.modelcontextprotocol.io/v0/servers?search=cc.cochain)
+
+## Previous tools
+
+Earlier clients may refer to tools from the paused network feeds. These calls are unavailable on the current public endpoint.
+
+| Former tool | Previous coverage |
+|---|---|
+| `get_stocks` | Tokenized stock transactions seen on-chain. |
+| `get_fingerprint` | Five-minute network summaries. |
