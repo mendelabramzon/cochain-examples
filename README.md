@@ -12,6 +12,14 @@ This standard-library client reads the public BTC example. It shows the UTC wind
 
 Compare other quote distances in the [replay UI](https://cochain.cc/replay). A [free key](https://cochain.cc/pricing#free) lets you run your own settings over up to one hour from the last five. The [replay API](https://cochain.cc/docs/reference#replay) also supports testing several values together.
 
+[Did the extra fills pay for themselves?](guides/quote-distance.md) compares three quote distances on the same four hours of BTC data. The [one-page report](guides/btc-2026-12-25.pdf) includes fill uncertainty, costs and peak risk.
+
+To run one three-way comparison on the previous complete UTC hour, set `COCHAIN_KEY` in your local environment using your own free key. The script sends it only to the Cochain replay API in Tokyo. This is a simulation and places no orders.
+
+```sh
+python3 python/compare_quotes.py BTC
+```
+
 ## Watch a live market
 
 Choose Python or Node.js. Both clients start with a sample of pending Hyperliquid actions, at most one per second. Press Ctrl+C to stop.
